@@ -1,0 +1,16 @@
+{
+  "name": "large-system-auth-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Week 1 ERP authentication and role-based authorization service",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "license": "UNLICENSED"
+}
