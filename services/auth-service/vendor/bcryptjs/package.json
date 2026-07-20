@@ -1,0 +1,6 @@
+{
+  "name": "bcryptjs-vendored",
+  "version": "3.0.3",
+  "private": true,
+  "type": "module"
+}
