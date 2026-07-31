@@ -9,7 +9,7 @@ a pull request. Do not commit feature work directly to `main`.
 - `fix/<short-description>` for bug fixes
 - `docs/<short-description>` for documentation-only changes
 
-Examples: `feature/week-1-authentication`, `feature/database`, and
+Examples: `feature/week-1-authentication`, `feature/week-2-database`, and
 `fix/login-validation`.
 
 ## Team workflow
