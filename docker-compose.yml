@@ -1,4 +1,22 @@
 services:
+  database:
+    image: postgres:17-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: "erp_db"
+      POSTGRES_USER: "erp_user"
+      POSTGRES_PASSWORD: "week-2-demo-password-change-me"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   auth-service:
     build:
       context: ./services/auth-service
@@ -9,3 +27,6 @@ services:
       JWT_SECRET: "week-1-demo-secret-change-before-production"
       JWT_EXPIRES_IN: "1h"
     restart: unless-stopped
+
+volumes:
+  postgres-data:
