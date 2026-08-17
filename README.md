@@ -1,8 +1,10 @@
-# Large System Environment - Weeks 1 and 2
+# Large System Environment - Weeks 1 to 3
 
 This repository contains the Week 1 authentication service for the team's ERP
 project. It includes the Week 1 authentication service and the Week 2
-PostgreSQL database for the Academic, Finance, and HR modules.
+PostgreSQL database for the Academic, Finance, and HR modules. Week 3 adds an
+API Gateway and an Academic module service so clients use one front door instead
+of calling services directly.
 
 ## Start with Docker (one command)
 
@@ -10,11 +12,12 @@ PostgreSQL database for the Academic, Finance, and HR modules.
 docker compose up --build
 ```
 
-The authentication service will be available at `http://localhost:3000`, and
-PostgreSQL will be available at `localhost:5432`. Verify the service with:
+PostgreSQL will be available at `localhost:5432`. For Week 3, send client API
+requests through the Gateway at `http://localhost:8080`. Verify the Gateway
+with:
 
 ```bash
-curl http://localhost:3000/health
+curl http://localhost:8080/health
 ```
 
 The Docker Compose secret is deliberately suitable only for a classroom demo.
@@ -77,7 +80,49 @@ Run the Week 2 structural tests without Docker with:
 py -m unittest discover database\tests -v
 ```
 
+For Week 3, first start the stack and then run:
+
+```powershell
+.\scripts\week3-demo.ps1
+```
+
+The script registers and logs in through the Gateway, calls the Academic module,
+demonstrates that protected routes require a JWT before forwarding, and triggers
+the 10 requests per minute rate limit. See
+[`docs/WEEK3-DEMO.md`](docs/WEEK3-DEMO.md) for the oral explanation.
+
+Run the Week 3 automated tests without Docker with:
+
+```powershell
+cd services\academic-service
+npm test
+
+cd ..\api-gateway
+npm test
+```
+
 ## API
+
+Week 3 client traffic should use the Gateway routes. The OpenAPI/Swagger file is
+[`docs/openapi/week3-openapi.yaml`](docs/openapi/week3-openapi.yaml).
+
+| Method | Gateway route | Access | Forwarded service |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Public | API Gateway |
+| `GET` | `/api/v1/auth/health` | Public | Auth service |
+| `POST` | `/api/v1/auth/register` | Public | Auth service |
+| `POST` | `/api/v1/auth/login` | Public | Auth service |
+| `GET` | `/api/v1/auth/me` | JWT | Auth service |
+| `GET` | `/api/v1/auth/dashboard` | JWT | Auth service |
+| `GET` | `/api/v1/auth/admin` | Admin JWT | Auth service |
+| `GET` | `/api/v1/academic/health` | Public | Academic service |
+| `GET` | `/api/v1/academic/students` | JWT | Academic service |
+| `GET` | `/api/v1/academic/students/{studentId}` | JWT | Academic service |
+| `GET` | `/api/v1/academic/courses` | JWT | Academic service |
+
+The Gateway blocks a client after 10 requests in 1 minute and returns `429`.
+
+### Auth service routes
 
 | Method | Route | Access | Purpose |
 | --- | --- | --- | --- |
@@ -93,4 +138,5 @@ The accepted role values are `admin` and `student`.
 ## Repository workflow
 
 Read [BRANCHING.md](BRANCHING.md) before contributing. The agreed branch naming
-rule is actively demonstrated by the Week 1 and Week 2 feature branches.
+rule is actively demonstrated by the Week 1, Week 2, and Week 3 feature
+branches.
