@@ -20,12 +20,38 @@ services:
   auth-service:
     build:
       context: ./services/auth-service
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       PORT: "3000"
       JWT_SECRET: "week-1-demo-secret-change-before-production"
       JWT_EXPIRES_IN: "1h"
+    restart: unless-stopped
+
+  academic-service:
+    build:
+      context: ./services/academic-service
+    expose:
+      - "3010"
+    environment:
+      PORT: "3010"
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      JWT_SECRET: "week-1-demo-secret-change-before-production"
+      AUTH_SERVICE_URL: "http://auth-service:3000"
+      ACADEMIC_SERVICE_URL: "http://academic-service:3010"
+      RATE_LIMIT_REQUESTS: "10"
+      RATE_LIMIT_WINDOW_SECONDS: "60"
+    depends_on:
+      - auth-service
+      - academic-service
     restart: unless-stopped
 
 volumes:
